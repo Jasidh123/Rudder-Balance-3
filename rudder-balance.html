@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rudder Balance">
+<title>Rudder Balance</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e14;
+    --surface: #111820;
+    --surface2: #1a2330;
+    --border: #2a3a4a;
+    --accent: #00c8ff;
+    --accent2: #ff6b35;
+    --green: #00e676;
+    --red: #ff3d57;
+    --warn: #ffb300;
+    --text: #e0eaf5;
+    --muted: #5a7a95;
+    --mono: 'Share Tech Mono', monospace;
+    --sans: 'Barlow', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    padding: env(safe-area-inset-top, 20px) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 20px) env(safe-area-inset-left, 0);
+  }
+
+  .app { max-width: 430px; margin: 0 auto; padding: 0 0 40px; }
+
+  header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), #0060ff);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 14px; font-weight: bold; color: #fff;
+    flex-shrink: 0;
+  }
+
+  .header-text h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+  .header-text p { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .content { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+
+  .card-header {
+    padding: 12px 16px; background: var(--surface2); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .step-badge {
+    width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #000;
+    font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-family: var(--mono);
+  }
+
+  .card-header span { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); }
+
+  .card-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  .field label { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 0.06em; }
+  .field label strong { color: var(--accent); font-family: var(--mono); }
+
+  .input-row {
+    display: flex; align-items: center; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden; transition: border-color 0.2s;
+  }
+  .input-row:focus-within { border-color: var(--accent); }
+
+  .input-row input {
+    flex: 1; background: none; border: none; outline: none;
+    padding: 12px 14px; font-family: var(--mono); font-size: 18px; color: var(--text); width: 0;
+  }
+
+  .input-row .unit {
+    padding: 0 14px; font-family: var(--mono); font-size: 12px; color: var(--muted);
+    background: var(--surface2); height: 100%; display: flex; align-items: center;
+    border-left: 1px solid var(--border);
+  }
+
+  .btn-calc {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #0060ff);
+    border: none; border-radius: 12px; color: #000;
+    font-family: var(--sans); font-size: 14px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s; -webkit-appearance: none;
+  }
+  .btn-calc:active { transform: scale(0.98); opacity: 0.85; }
+
+  .btn-reset {
+    width: 100%; padding: 13px; background: transparent;
+    border: 1px solid var(--border); border-radius: 12px; color: var(--muted);
+    font-family: var(--sans); font-size: 13px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+    transition: border-color 0.2s, color 0.2s; -webkit-appearance: none;
+  }
+  .btn-reset:active { border-color: var(--accent2); color: var(--accent2); }
+
+  #result-card { display: none; }
+  #result-card.show { display: block; }
+
+  .result-status {
+    padding: 16px; border-radius: 10px; margin-bottom: 14px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .result-status.ok { background: rgba(0,230,118,0.08); border: 1px solid rgba(0,230,118,0.3); }
+  .result-status.adjust { background: rgba(255,61,87,0.08); border: 1px solid rgba(255,61,87,0.3); }
+
+  .status-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+
+  .status-text h3 { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+  .result-status.ok .status-text h3 { color: var(--green); }
+  .result-status.adjust .status-text h3 { color: var(--red); }
+  .status-text p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  .result-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .result-row:last-child { border-bottom: none; }
+
+  .result-label { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .result-label strong { color: var(--accent); }
+
+  .result-value { font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--text); }
+  .result-value.highlight { color: var(--accent); font-size: 20px; }
+  .result-value.positive { color: var(--green); }
+  .result-value.negative { color: var(--red); }
+
+  .note-box {
+    background: rgba(255,179,0,0.07); border: 1px solid rgba(255,179,0,0.25);
+    border-radius: 8px; padding: 12px; margin-top: 14px;
+  }
+  .note-box p { font-size: 12px; color: var(--warn); line-height: 1.6; font-family: var(--mono); }
+
+  .divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+  .formula-hint { font-size: 11px; color: var(--muted); font-family: var(--mono); padding: 8px 0 0; letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">RB</div>
+    <div class="header-text">
+      <h1>Rudder Balance</h1>
+      <p>Mass Balance Calculator</p>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="step-badge">1</div>
+        <span>Horn Weights</span>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label><strong>CR</strong> — New horn weight</label>
+          <div class="input-row">
+            <input type="number" id="cr" inputmode="decimal" placeholder="0.000" step="0.001" min="0">
+            <div class="unit">kg</div>
+          </div>
+        </div>
+        <div class="field">
+          <label><strong>CC</strong> — Removed horn weight</label>
+          <div class="input-row">
+            <input type="number" id="cc" inputmode="decimal" placeholder="0.000" step="0.001" min="0">
+            <div class="unit">kg</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="step-badge">2</div>
+        <span>Current Balance Mass (PB)</span>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label><strong>PB</strong> — Total existing balancing mass</label>
+          <div class="input-row">
+            <input type="number" id="pb" inputmode="decimal" placeholder="0.000" step="0.001" min="0">
+            <div class="unit">kg</div>
+          </div>
+        </div>
+        <p class="formula-hint">Weigh all balancing masses (1–6) combined</p>
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="calculate()">CALCULATE</button>
+
+    <div class="card" id="result-card">
+      <div class="card-header">
+        <div class="step-badge" style="background:var(--green);color:#000">✓</div>
+        <span>Result</span>
+      </div>
+      <div class="card-body" id="result-body"></div>
+    </div>
+
+    <button class="btn-reset" onclick="resetAll()">↺ RESET / NEW CALCULATION</button>
+
+  </div>
+</div>
+
+<script>
+function fmt(val, decimals = 3) {
+  const sign = val >= 0 ? '+' : '';
+  return sign + val.toFixed(decimals);
+}
+
+function calculate() {
+  const cr = parseFloat(document.getElementById('cr').value);
+  const cc = parseFloat(document.getElementById('cc').value);
+  const pb = parseFloat(document.getElementById('pb').value);
+
+  if (isNaN(cr) || isNaN(cc)) {
+    alert('Ange värden för CR och CC.');
+    return;
+  }
+
+  const diff = cr - cc;
+  const needsAdjustment = diff < -0.010 || diff > 0.010;
+
+  const card = document.getElementById('result-card');
+  const body = document.getElementById('result-body');
+  card.className = 'card show';
+
+  let html = '';
+  const diffClass = Math.abs(diff) <= 0.010 ? '' : (diff > 0 ? 'positive' : 'negative');
+  html += `
+    <div class="result-row">
+      <span class="result-label"><strong>CR − CC</strong></span>
+      <span class="result-value ${diffClass}">${fmt(diff)} kg</span>
+    </div>
+  `;
+
+  if (!needsAdjustment) {
+    html += `
+      <div class="result-status ok">
+        <div class="status-icon">✅</div>
+        <div class="status-text">
+          <h3>Ingen justering krävs</h3>
+          <p>CR−CC är inom tolerans (±0.010 kg). Balansmassan behåller sitt nuvarande värde.</p>
+        </div>
+      </div>
+    `;
+  } else {
+    if (isNaN(pb)) {
+      html += `
+        <div class="result-status adjust">
+          <div class="status-icon">⚠️</div>
+          <div class="status-text">
+            <h3>Justering krävs</h3>
+            <p>Ange PB (nuvarande balansmassa) ovan för att beräkna PBC.</p>
+          </div>
+        </div>
+      `;
+    } else {
+      const dpb = -0.925 * diff;
+      const pbc = pb + dpb;
+      const tolMin = pbc - 0.005;
+      const tolMax = pbc + 0.005;
+
+      html += `
+        <div class="result-status adjust">
+          <div class="status-icon">🔧</div>
+          <div class="status-text">
+            <h3>Justering krävs</h3>
+            <p>CR−CC är utanför tolerans. Justera balansmassan enligt nedan.</p>
+          </div>
+        </div>
+        <div class="result-row">
+          <span class="result-label"><strong>DPB</strong> = −0.925 × (CR−CC)</span>
+          <span class="result-value ${dpb >= 0 ? 'positive' : 'negative'}">${fmt(dpb)} kg</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label"><strong>PB</strong> nuvarande</span>
+          <span class="result-value">${pb.toFixed(3)} kg</span>
+        </div>
+        <div class="divider"></div>
+        <div class="result-row">
+          <span class="result-label"><strong>PBC</strong> = PB + DPB</span>
+          <span class="result-value highlight">${pbc.toFixed(3)} kg</span>
+        </div>
+        <div class="note-box">
+          <p>⚖️ Acceptabelt intervall:<br>${tolMin.toFixed(3)} kg ≤ faktisk vikt ≤ ${tolMax.toFixed(3)} kg<br><br>
+          Skriv in i hornet:<br>CR = ${cr.toFixed(3)} kg<br>PBC = ${pbc.toFixed(3)} kg</p>
+        </div>
+      `;
+    }
+  }
+
+  body.innerHTML = html;
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetAll() {
+  ['cr','cc','pb'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('result-card').className = 'card';
+  document.getElementById('result-body').innerHTML = '';
+  document.getElementById('cr').focus();
+}
+</script>
+</body>
+</html>
